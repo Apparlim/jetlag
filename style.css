@@ -107,6 +107,14 @@ figcaption { font-size: 15px; color: var(--soft); line-height: 1.5; margin-top: 
 .stamps dt { font-weight: 900; font-size: 19px; } .stamps dd { margin: 0; max-width: 66ch; }
 footer { padding-top: 60px; padding-bottom: 36px; font-size: 15px; color: var(--soft); }
 
+/* On short laptop screens the map, the panda and the form should fit together. */
+@media (min-width: 961px) and (max-height: 900px) {
+  h1 { font-size: 40px; }
+  .intro { padding: 10px 0 16px; } .intro p { max-width: 74ch; font-size: 16px; line-height: 1.45; }
+  .desk { grid-template-columns: clamp(540px, calc((100vh - 24px) * 0.917), 714px) minmax(0, 480px); justify-content: center; }
+  .city text { font-size: 17px; } .city text.local { font-size: 13.5px; }
+  #answer { min-height: 5em; }
+}
 @media (max-width: 960px) {
   .intro, .desk, .book, .how { grid-template-columns: minmax(0, 1fr); }
   textarea { min-height: 240px; }

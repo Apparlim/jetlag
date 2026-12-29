@@ -6,7 +6,7 @@ An account logs in from Seoul. Half an hour later it logs in from Tokyo. Jetlag 
 
 **[Try it in your browser](https://apparlim.github.io/jetlag/)**
 
-[![The site: a map of Korea and Japan, with the land around Seoul in yellow and a red "Impossible" stamp for a login in Tokyo](images/screenshot.png)](https://apparlim.github.io/jetlag/)
+[![The site: a map of Korea and Japan, with everywhere reachable from Seoul in 80 minutes in yellow and a red "Impossible" stamp for a login in Tokyo](images/screenshot.png)](https://apparlim.github.io/jetlag/)
 
 Security teams call this impossible travel. It's one of the first checks people build to catch stolen passwords, and nearly every example does it the same way: divide distance by time, complain above 1,000 km/h. I wanted to know how well that works, so I tried it on two countries with a sea between them.
 
