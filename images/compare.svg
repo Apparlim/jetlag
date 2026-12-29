@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#55636b">
+<rect width="560" height="300" fill="#fbfcf7"/>
+<g fill="#1e2a35"><text x="8" y="22" font-size="16" font-weight="700">Trips that are too fast for anyone</text></g>
+<rect x="8" y="34" width="12" height="12" fill="#2b4c8c"/><text x="26" y="45" >simple rule catches it</text>
+<rect x="190" y="34" width="12" height="12" fill="#c42f26"/><text x="208" y="45" >simple rule misses it</text>
+<rect x="43.9" y="78.0" width="24" height="178.0" fill="#2b4c8c"/><text x="55.9" y="273" text-anchor="middle">10</text>
+<rect x="87.8" y="84.9" width="24" height="171.1" fill="#2b4c8c"/><rect x="87.8" y="78.0" width="24" height="5.3" fill="#c42f26"/><text x="99.8" y="73.0" text-anchor="middle" fill="#1e2a35" font-weight="700">3</text><text x="99.8" y="273" text-anchor="middle">20</text>
+<rect x="131.6" y="98.8" width="24" height="157.2" fill="#2b4c8c"/><rect x="131.6" y="78.0" width="24" height="19.2" fill="#c42f26"/><text x="143.6" y="73.0" text-anchor="middle" fill="#1e2a35" font-weight="700">9</text><text x="143.6" y="273" text-anchor="middle">30</text>
+<rect x="175.4" y="126.5" width="24" height="129.5" fill="#2b4c8c"/><rect x="175.4" y="84.9" width="24" height="40.0" fill="#c42f26"/><text x="187.4" y="79.9" text-anchor="middle" fill="#1e2a35" font-weight="700">18</text><text x="187.4" y="273" text-anchor="middle">40</text>
+<rect x="219.3" y="152.0" width="24" height="104.0" fill="#2b4c8c"/><rect x="219.3" y="101.1" width="24" height="49.2" fill="#c42f26"/><text x="231.3" y="96.1" text-anchor="middle" fill="#1e2a35" font-weight="700">22</text><text x="231.3" y="273" text-anchor="middle">50</text>
+<rect x="263.1" y="189.0" width="24" height="67.0" fill="#2b4c8c"/><rect x="263.1" y="126.5" width="24" height="60.8" fill="#c42f26"/><text x="275.1" y="121.5" text-anchor="middle" fill="#1e2a35" font-weight="700">27</text><text x="275.1" y="273" text-anchor="middle">60</text>
+<rect x="306.9" y="216.7" width="24" height="39.3" fill="#2b4c8c"/><rect x="306.9" y="156.6" width="24" height="58.5" fill="#c42f26"/><text x="318.9" y="151.6" text-anchor="middle" fill="#1e2a35" font-weight="700">26</text><text x="318.9" y="273" text-anchor="middle">70</text>
+<rect x="350.8" y="237.5" width="24" height="18.5" fill="#2b4c8c"/><rect x="350.8" y="186.6" width="24" height="49.2" fill="#c42f26"/><text x="362.8" y="181.6" text-anchor="middle" fill="#1e2a35" font-weight="700">22</text><text x="362.8" y="273" text-anchor="middle">80</text>
+<rect x="394.6" y="251.4" width="24" height="4.6" fill="#2b4c8c"/><rect x="394.6" y="209.8" width="24" height="40.0" fill="#c42f26"/><text x="406.6" y="204.8" text-anchor="middle" fill="#1e2a35" font-weight="700">18</text><text x="406.6" y="273" text-anchor="middle">90</text>
+<rect x="438.4" y="253.7" width="24" height="2.3" fill="#2b4c8c"/><rect x="438.4" y="237.5" width="24" height="14.6" fill="#c42f26"/><text x="450.4" y="232.5" text-anchor="middle" fill="#1e2a35" font-weight="700">7</text><text x="450.4" y="273" text-anchor="middle">100</text>
+<rect x="482.3" y="251.4" width="24" height="4.6" fill="#c42f26"/><text x="494.3" y="246.4" text-anchor="middle" fill="#1e2a35" font-weight="700">2</text><text x="494.3" y="273" text-anchor="middle">110</text>
+<rect x="526.1" y="253.7" width="24" height="2.3" fill="#c42f26"/><text x="538.1" y="248.7" text-anchor="middle" fill="#1e2a35" font-weight="700">1</text><text x="538.1" y="273" text-anchor="middle">120</text>
+<path d="M34 256.5H556" stroke="#1e2a35"/>
+<text x="34" y="292" >minutes between the two logins. Numbers show how many it misses.</text>
+</svg>
