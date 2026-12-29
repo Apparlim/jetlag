@@ -50,18 +50,37 @@ export function airportArrivals(from, radius = limits.radiusKm) {
   });
 }
 
+/**
+ * Airports worth trying from here, with the minutes it takes to reach them.
+ *
+ * Going on to a farther airport only pays if it saves more air time than it costs on the ground,
+ * and flying is four times as fast. That puts a limit on how far is worth looking, which
+ * matters when the list holds every airport in the world.
+ */
+function nearbyAirports(place, radius, list) {
+  const reachable = list.filter((a) => a.land === place.land).map((airport) => ({ airport, km: distanceKm(place, airport) }));
+  const nearest = Math.min(...reachable.map((r) => r.km));
+  const ratio = limits.flightKmh / limits.groundKmh;
+  const farthest = (ratio * (radius + Math.max(0, nearest - radius)) + nearest) / (ratio - 1);
+  return reachable.filter((r) => r.km <= farthest).map((r) => ({ ...r, minutes: groundMinutes(r.km - radius) }));
+}
+
 /** The fastest trip we can't rule out, in whole minutes so that every place shows the same number. */
-export function fastestTrip(from, to, radii = {}) {
+export function fastestTrip(from, to, radii = {}, list = airports) {
   const fromRadius = radii.from ?? limits.radiusKm;
   const toRadius = radii.to ?? limits.radiusKm;
   let best = { minutes: Infinity };
   if (from.land === to.land) {
     best = { minutes: groundMinutes(distanceKm(from, to) - fromRadius - toRadius), by: 'land' };
   }
-  for (const { airport, via, minutes } of airportArrivals(from, fromRadius)) {
-    if (airport.land !== to.land) continue;
-    const total = minutes + groundMinutes(distanceKm(airport, to) - toRadius);
-    if (total < best.minutes) best = { minutes: total, by: 'air', via: [via.code, airport.code] };
+  const arrivals = nearbyAirports(to, toRadius, list);
+  for (const start of nearbyAirports(from, fromRadius, list)) {
+    for (const end of arrivals) {
+      const minutes = start.minutes + flightMinutes(distanceKm(start.airport, end.airport)) + end.minutes;
+      if (start.airport !== end.airport && minutes < best.minutes) {
+        best = { minutes, by: 'air', via: [start.airport.code, end.airport.code] };
+      }
+    }
   }
   return { ...best, minutes: Math.ceil(best.minutes) };
 }
@@ -79,9 +98,8 @@ export function simpleRuleFlags(from, to, minutes) {
  *   impossible  too fast, and in another country
  *   unknown     the connection hides where the person is, so distance means nothing
  */
-export function judge(previous, login) {
+export function judge(previous, login, trip = fastestTrip(previous.place, login.place, { from: previous.radius, to: login.radius })) {
   const minutes = (login.time - previous.time) / 60000;
-  const trip = fastestTrip(previous.place, login.place, { from: previous.radius, to: login.radius });
   const facts = {
     minutes,
     trip,
@@ -94,13 +112,20 @@ export function judge(previous, login) {
 }
 
 /** Go through successful logins, oldest first, one trail per user. */
-export function review(logins) {
+export function review(logins, list = airports) {
   const trusted = new Map();
+  // Most people log in from the same few places, so each pair is worked out once.
+  const trips = new Map();
+  const trip = (a, b) => {
+    const key = [a.place.lat, a.place.lon, a.radius, b.place.lat, b.place.lon, b.radius].join();
+    if (!trips.has(key)) trips.set(key, fastestTrip(a.place, b.place, { from: a.radius, to: b.radius }, list));
+    return trips.get(key);
+  };
   return [...logins]
     .sort((a, b) => a.time - b.time)
     .map((login) => {
       const previous = trusted.get(login.user);
-      const result = previous ? judge(previous, login) : { verdict: UNPLACEABLE.has(login.network) ? 'unknown' : 'first' };
+      const result = previous ? judge(previous, login, trip(previous, login)) : { verdict: UNPLACEABLE.has(login.network) ? 'unknown' : 'first' };
       // An alert must not become the new starting point. If it did, the real user's
       // next login would look impossible too, and the thief's one after that wouldn't.
       if (result.verdict === 'possible' || result.verdict === 'first') trusted.set(login.user, login);

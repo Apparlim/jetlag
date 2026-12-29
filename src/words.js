@@ -8,12 +8,15 @@ export function span(minutes) {
 
 export const clock = (time) => new Date(time + 9 * 3600e3).toISOString().slice(11, 16);
 
+const nameOf = (place) => place.label ?? place.name;
+export const samePlace = (a, b) => a.name === b.name && a.country === b.country && a.state === b.state;
+
 export function explain({ verdict, previous, login, minutes, trip }) {
-  if (verdict === 'first') return `First login we know of, in ${login.place.name}.`;
+  if (verdict === 'first') return `First login we know of, in ${nameOf(login.place)}.`;
   if (!previous) return 'The connection hides the location, and there is no earlier login to compare with.';
-  const route = `${previous.place.name} to ${login.place.name}`;
+  const route = `${nameOf(previous.place)} to ${nameOf(login.place)}`;
   if (verdict === 'unknown') return `${route}, but the connection hides the real location. Distance can't tell us anything.`;
-  if (previous.place === login.place) return `${login.place.name} again.`;
+  if (samePlace(previous.place, login.place)) return `${nameOf(login.place)} again.`;
   if (verdict === 'possible' && trip.minutes < 1) return `${route}. Close enough to be the same place on an IP map.`;
   const how = trip.by === 'air' ? `by plane from ${trip.via.join(' to ')}` : 'by land';
   const facts = `${route} in ${span(minutes)}. At best it takes ${span(trip.minutes)}, ${how}.`;

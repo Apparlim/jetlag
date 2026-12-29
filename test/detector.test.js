@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { airports, cities, distanceKm, fastestTrip, judge, review, simpleRuleFlags } from '../src/detector.js';
+import { world } from './helpers.js';
 
 const city = (name) => cities.find((c) => c.name === name);
 const at = (user, clock, name, network = 'home') => ({ user, time: Date.parse(`2026-03-02T${clock}+09:00`), place: city(name), network });
@@ -57,4 +58,30 @@ test('after an alert the real user can still log in, and the thief still cannot'
 test('users are separate and order in the file does not matter', () => {
   const logins = [at('b', '09:10', 'Tokyo'), at('a', '09:30', 'Tokyo'), at('a', '09:00', 'Seoul')];
   assert.deepEqual(review(logins).map((r) => `${r.login.user} ${r.verdict}`), ['a first', 'b first', 'a impossible']);
+});
+
+test('the short cut over the world\'s airports finds the same trips as trying them all', () => {
+  const list = world.airports;
+  const slow = (a, b) => {
+    const near = (p) => list.filter((x) => x.land === p.land).map((x) => ({ x, m: (Math.max(0, distanceKm(p, x) - 50) / 250) * 60 }));
+    let best = a.land === b.land ? (Math.max(0, distanceKm(a, b) - 100) / 250) * 60 : Infinity;
+    const ends = near(b);
+    for (const s of near(a)) {
+      if (s.m > best) continue;
+      for (const e of ends) if (s.x !== e.x && s.m + e.m + 20 < best) best = Math.min(best, s.m + e.m + 20 + (distanceKm(s.x, e.x) / 1000) * 60);
+    }
+    return Math.ceil(best);
+  };
+  // spread over big and small cities, always the same ones
+  for (let i = 0; i < 60; i += 1) {
+    const [a, b] = [world.cities[(i * 389) % 23000], world.cities[(i * i * 71 + 13) % 23000]];
+    assert.equal(fastestTrip(a, b, {}, list).minutes, slow(a, b), `${a.label} to ${b.label}`);
+  }
+});
+
+test('the map of two countries and the list of the world agree', () => {
+  const place = (name) => ({ ...city(name), land: world.find(name === 'Jeju' ? 'Jeju City' : name, city(name).country).place.land });
+  for (const a of cities) for (const b of cities) {
+    assert.equal(fastestTrip(place(a.name), place(b.name), {}, world.airports).minutes, fastestTrip(a, b).minutes, `${a.name} to ${b.name}`);
+  }
 });

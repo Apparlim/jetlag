@@ -1,5 +1,5 @@
-import { cities, judge, review, simpleRuleFlags, SIMPLE_RULE_KMH, distanceKm } from './detector.js';
-import { readLogins } from './logins.js';
+import { cities, judge, simpleRuleFlags, SIMPLE_RULE_KMH, distanceKm } from './detector.js';
+import './logbook.js';
 import { drawMap } from './map.js';
 import { panda } from './panda.js';
 import { clock, explain, span } from './words.js';
@@ -13,7 +13,6 @@ const WORDS = { possible: 'Possible', impossible: 'Impossible', doubtful: 'Doubt
 let mode = 'check';
 let running = 0;
 let lastStamp = '';
-let stampTimer = 0;
 
 $('panda').innerHTML = panda;
 const arm = document.querySelector('.p-arm');
@@ -195,42 +194,6 @@ $('slip').addEventListener('submit', (event) => {
   $('attempts').hidden = false;
   while ($('attempts').children.length > 6) $('attempts').lastChild.remove();
 });
-
-// The list of logins. User names come from outside, so they only ever go in as text.
-function showList() {
-  const { logins, problems } = readLogins($('csv').value);
-  $('problems').replaceChildren(...problems.slice(0, 5).map((text) => Object.assign(document.createElement('p'), { textContent: text })));
-  const order = { impossible: 0, doubtful: 1, unknown: 2, possible: 3 };
-  const rows = review(logins).filter((r) => r.verdict !== 'first').sort((a, b) => order[a.verdict] - order[b.verdict]);
-  if (!rows.length) {
-    const text = logins.length ? 'Nothing to compare yet. Each user needs at least two logins.' : 'No logins yet. Paste some into the box, one per line.';
-    return $('results').replaceChildren(Object.assign(document.createElement('li'), { textContent: text }));
-  }
-  $('results').replaceChildren(
-    ...rows.map((r) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      const part = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
-      const text = part('span', 'text', '');
-      text.append(part('span', 'who', r.login.user), ` ${explain(r)}`);
-      button.append(part('span', `word ${r.verdict}`, WORDS[r.verdict]), part('time', '', clock(r.login.time)), text);
-      if (r.previous) button.addEventListener('click', () => {
-        setMode('check');
-        $('from').value = r.previous.place.name;
-        $('to').value = r.login.place.name;
-        $('wait').value = r.minutes;
-        $('network').value = ['vpn', 'hosting', 'tor'].includes(r.login.network) ? 'vpn' : r.login.network === 'mobile' ? 'mobile' : 'home';
-        update();
-        $('map').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-      });
-      const item = document.createElement('li');
-      item.append(button);
-      return item;
-    }),
-  );
-}
-fetch('data/sample.csv').then((r) => r.text()).then((text) => { $('csv').value = text; showList(); });
-$('csv').addEventListener('input', () => { clearTimeout(stampTimer); stampTimer = setTimeout(showList, 250); });
 
 fetch('data/compare.json').then((r) => r.json()).then((c) => {
   $('compare-text').textContent = `Counted over all ${c.pairs} pairs of a Korean and a Japanese city. With ${c.worst.minutes} minutes between the logins, ${c.worst.tooFast} of those trips are too fast for anyone, and the simple rule lets ${c.worst.missed} of them through.`;
