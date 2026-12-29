@@ -85,6 +85,7 @@ button:hover { background: #e6ede6; } button[type="submit"]:hover { background: 
 #answer { margin-top: 16px; font-size: 16px; line-height: 1.5; min-height: 6em; }
 #answer strong { font-weight: 900; font-size: 20px; }
 #answer p { margin: 2px 0 8px; }
+#answer .moved { background: #fbe3a1; padding: 8px 11px; margin-bottom: 12px; }
 .simple { border-top: 1.5px dashed var(--line); padding-top: 8px; color: var(--soft); }
 #attempts { margin: 8px 0 0; padding: 10px 0 0 22px; border-top: 1.5px dashed var(--line); font-size: 15px; line-height: 1.45; }
 #attempts li { margin-bottom: 8px; }

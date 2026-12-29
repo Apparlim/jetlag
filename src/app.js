@@ -117,23 +117,52 @@ function update() {
   $('answer').innerHTML = `<strong class="${result.verdict}">${WORDS[result.verdict]}</strong><p>${explain({ ...result, previous: { place: from }, login: { place: to } })}</p>${aside}`;
 }
 
+const PLAY = 'When could they arrive?';
+let chosen = null; // the time that was set before the clock ran
+
 function stopClock() {
   cancelAnimationFrame(running);
   running = 0;
-  $('play').textContent = 'Let time run';
+  chosen = null;
+  $('play').textContent = PLAY;
+}
+
+// Say what happened to the time, or the stamp seems to change by itself.
+function finishClock(before) {
+  cancelAnimationFrame(running);
+  running = 0;
+  $('play').textContent = `Back to ${span(chosen)}`;
+  const now = current();
+  const note = document.createElement('p');
+  note.className = 'moved';
+  note.textContent = now.verdict === 'possible' && before !== 'possible'
+    ? `You chose ${span(chosen)}, and that was ${WORDS[before].toLowerCase()}. The clock moved on, and at ${span(now.minutes)} the first plane or train could be there.`
+    : `The clock moved from ${span(chosen)} to ${span(now.minutes)}.`;
+  $('answer').prepend(note);
 }
 
 $('play').addEventListener('click', () => {
-  if (running) return stopClock();
-  $('play').textContent = 'Stop';
-  const started = performance.now();
-  const max = Number($('wait').max);
-  const tick = (now) => {
-    const minutes = Math.min(max, ((now - started) / 1000) * 22);
-    $('wait').value = minutes;
-    const arrived = current().trip.minutes + 25;
+  if (running) return finishClock('possible'); // stopped halfway, so only say how far it got
+  if (chosen !== null) {
+    $('wait').value = chosen;
+    stopClock();
+    return update();
+  }
+  const { minutes: set, verdict: before, trip } = current();
+  if (trip.minutes < 1) {
     update();
-    if (minutes >= Math.min(max, arrived)) return stopClock();
+    $('answer').insertAdjacentHTML('afterbegin', '<p class="moved">No need to wait. On an IP map these two are the same place.</p>');
+    return;
+  }
+  chosen = set;
+  $('play').textContent = 'Stop';
+  const from = set < trip.minutes ? set : 0; // already there? then show it from the start
+  const started = performance.now();
+  const tick = (now) => {
+    const minutes = Math.min(trip.minutes, from + Math.floor(((now - started) / 1000) * 22));
+    $('wait').value = minutes;
+    update();
+    if (minutes >= trip.minutes) return finishClock(before);
     running = requestAnimationFrame(tick);
   };
   running = requestAnimationFrame(tick);
