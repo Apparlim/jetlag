@@ -11,7 +11,14 @@ if (!file) {
   console.error('usage: node cli.js logins.csv');
   process.exit(2);
 }
-const { logins, problems } = readLogins(readFileSync(file, 'utf8'));
+let text;
+try {
+  text = readFileSync(file, 'utf8');
+} catch (error) {
+  console.error(`can't read ${file}: ${error.code}`);
+  process.exit(2);
+}
+const { logins, problems } = readLogins(text);
 problems.forEach((p) => console.error(p));
 const results = review(logins);
 for (const r of results) {

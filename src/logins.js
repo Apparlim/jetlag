@@ -7,8 +7,20 @@ const byName = new Map(cities.map((c) => [c.name.toLowerCase(), c]));
 
 function readTime(text) {
   // Korea and Japan share one time zone, so a time without an offset is read as UTC+9.
-  const hasZone = /(z|[+-]\d\d:?\d\d)$/i.test(text);
-  return Date.parse(text.replace(' ', 'T') + (hasZone ? '' : '+09:00'));
+  const parts = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d(?::\d\d(?:\.\d+)?)?) ?(z|[+-]\d\d:?\d\d)?$/i.exec(text);
+  if (!parts) return NaN;
+  const [, day, clock, zone = '+09:00'] = parts;
+  // JavaScript quietly turns 30 February into 2 March, so check that the day survives.
+  const midnight = new Date(`${day}T00:00Z`);
+  if (Number.isNaN(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== day) return NaN;
+  return Date.parse(`${day}T${clock}${zone}`);
+}
+
+// Spreadsheets like to put quotes around things, and a quoted value may hold a comma.
+function split(line) {
+  const values = line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((s) => s.replace(/,$/, '').trim());
+  if (!line.endsWith(',')) values.pop(); // the pattern also matches the empty end of the line
+  return values.map((s) => (/^".*"$/.test(s) ? s.slice(1, -1).replaceAll('""', '"').trim() : s));
 }
 
 export function readLogins(csv) {
@@ -16,8 +28,8 @@ export function readLogins(csv) {
   const problems = [];
   const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/);
   lines.forEach((line, i) => {
-    if (!line.trim() || line.startsWith('#') || /^user\s*,\s*time/i.test(line)) return;
-    const [user, when = '', city = '', network = '', radius = ''] = line.split(',').map((s) => s.trim());
+    if (!line.trim() || line.startsWith('#') || /^"?user"?\s*,\s*"?time/i.test(line)) return;
+    const [user, when = '', city = '', network = '', radius = ''] = split(line);
     const problem = (text) => problems.push(`Line ${i + 1}: ${text}`);
     const time = readTime(when);
     const place = byName.get(city.toLowerCase());

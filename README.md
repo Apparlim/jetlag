@@ -57,7 +57,7 @@ node cli.js data/sample.csv
 impossible  09:25  mina     Seoul to Tokyo in 30 min. At best it takes 1 h 31 min, by plane from GMP to HND.
 possible    09:40  mina     Seoul again.
 impossible  10:25  jiwoo    Busan to Fukuoka in 25 min. At best it takes 34 min, by plane from PUS to FUK.
-doubtful    11:04  sora     Tokyo to Osaka in 4 min. At best it takes 44 min, by plane from HND to ITM. Same country, so the IP location may simply be wrong.
+doubtful    11:04  sora     Tokyo to Osaka in 4 min. At best it takes 45 min, by plane from HND to ITM. Same country, so the IP location may simply be wrong.
 ```
 
 The file is plain CSV. Network and radius are optional, and only successful logins belong in it.

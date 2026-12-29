@@ -1,7 +1,7 @@
 // Turn a verdict into a sentence. Shared by the website and the command line.
 
 export function span(minutes) {
-  const m = Math.round(minutes);
+  const m = Math.floor(minutes); // 33 min 50 s is not yet 34 min
   if (m < 60) return `${m} min`;
   return m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
 }

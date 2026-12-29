@@ -202,6 +202,10 @@ function showList() {
   $('problems').replaceChildren(...problems.slice(0, 5).map((text) => Object.assign(document.createElement('p'), { textContent: text })));
   const order = { impossible: 0, doubtful: 1, unknown: 2, possible: 3 };
   const rows = review(logins).filter((r) => r.verdict !== 'first').sort((a, b) => order[a.verdict] - order[b.verdict]);
+  if (!rows.length) {
+    const text = logins.length ? 'Nothing to compare yet. Each user needs at least two logins.' : 'No logins yet. Paste some into the box, one per line.';
+    return $('results').replaceChildren(Object.assign(document.createElement('li'), { textContent: text }));
+  }
   $('results').replaceChildren(
     ...rows.map((r) => {
       const button = document.createElement('button');

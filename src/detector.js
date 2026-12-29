@@ -50,7 +50,7 @@ export function airportArrivals(from, radius = limits.radiusKm) {
   });
 }
 
-/** The fastest trip we can't rule out. */
+/** The fastest trip we can't rule out, in whole minutes so that every place shows the same number. */
 export function fastestTrip(from, to, radii = {}) {
   const fromRadius = radii.from ?? limits.radiusKm;
   const toRadius = radii.to ?? limits.radiusKm;
@@ -63,7 +63,7 @@ export function fastestTrip(from, to, radii = {}) {
     const total = minutes + groundMinutes(distanceKm(airport, to) - toRadius);
     if (total < best.minutes) best = { minutes: total, by: 'air', via: [via.code, airport.code] };
   }
-  return best;
+  return { ...best, minutes: Math.ceil(best.minutes) };
 }
 
 export function simpleRuleFlags(from, to, minutes) {
