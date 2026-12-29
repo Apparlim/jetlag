@@ -13,7 +13,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from shapely.geometry import Point, box, shape
+from shapely.geometry import LineString, Point, box, shape
 from shapely.ops import unary_union
 
 RAW = "https://raw.githubusercontent.com"
@@ -44,9 +44,10 @@ CITIES = {
     "Kagoshima": ("Kagoshima", "鹿児島"),
     "Naha": ("Naha", "那覇"),
 }
-# One city on each piece of land that belongs together. Tunnels and bridges join Japan's four main islands.
-JAPAN = [Point(139.7, 35.7), Point(141.3, 43.0), Point(130.7, 32.8), Point(133.5, 33.7)]
-KOREA = [Point(127.0, 37.5)]
+# Land counts as one piece if the water between is under about 6 km, because then there is a bridge or a
+# short ferry. Incheon airport needs this. The tunnel to Hokkaido is longer, so it is added by hand.
+SEIKAN_TUNNEL = LineString([(140.3, 41.15), (140.25, 41.5)])
+TOKYO, SEOUL = Point(139.7, 35.7), Point(127.0, 37.5)
 
 
 def download(folder: Path) -> None:
@@ -72,7 +73,7 @@ def rings(geometry) -> list:
 
 def main(folder: Path) -> None:
     download(folder)
-    land, others = {}, []
+    parts, others = [], []
     for feature in json.loads((folder / "countries.json").read_text())["features"]:
         code, geometry = feature["properties"]["ADM0_A3"], shape(feature["geometry"])
         if not geometry.intersects(VIEW):
@@ -80,13 +81,13 @@ def main(folder: Path) -> None:
         if code not in ("KOR", "JPN"):
             others.append(geometry.intersection(VIEW))
             continue
-        for part in polygons(geometry):
-            if not part.intersects(VIEW) or part.area < 0.004:
-                continue
-            main_land = "japan" if any(part.contains(p) for p in JAPAN) else "korea" if any(part.contains(p) for p in KOREA) else None
-            name = main_land or f"island{len(land)}"
-            land.setdefault(name, []).append(part)
-    land = {name: unary_union(parts) for name, parts in land.items()}
+        parts += [part for part in polygons(geometry) if part.intersects(VIEW) and part.area >= 0.004]
+
+    land = {}
+    joined = polygons(unary_union([part.buffer(0.03) for part in parts] + [SEIKAN_TUNNEL.buffer(0.02)]))
+    for number, whole in enumerate(sorted(joined, key=lambda p: -p.area)):
+        name = "japan" if whole.contains(TOKYO) else "korea" if whole.contains(SEOUL) else f"island{number}"
+        land[name] = unary_union([part for part in parts if whole.contains(part)])
 
     def land_of(point: Point) -> str:
         # nearest, not containing: Kansai and Haneda are on land that Natural Earth doesn't draw
