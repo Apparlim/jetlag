@@ -1,0 +1,16 @@
+# Invented people, for trying things out.
+user,time,city,network
+mina,2026-03-02 08:55,Seoul,home
+mina,2026-03-02 09:25,Tokyo,home
+mina,2026-03-02 09:40,Seoul,mobile
+haruto,2026-03-02 09:10,Osaka,office
+haruto,2026-03-02 14:30,Seoul,mobile
+jiwoo,2026-03-02 10:00,Busan,home
+jiwoo,2026-03-02 10:25,Fukuoka,home
+sora,2026-03-02 11:00,Tokyo,mobile
+sora,2026-03-02 11:04,Osaka,mobile
+daniel,2026-03-02 12:00,Seoul,office
+daniel,2026-03-02 12:10,Tokyo,vpn
+daniel,2026-03-02 12:30,Seoul,office
+yui,2026-03-02 13:00,Fukuoka,home
+yui,2026-03-02 15:00,Busan,mobile

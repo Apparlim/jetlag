@@ -1,0 +1,11 @@
+{
+  "name": "jetlag",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "compare": "node tools/compare.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
