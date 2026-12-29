@@ -1,0 +1,124 @@
+@font-face { font-family: Maru; font-weight: 500; src: url(fonts/maru-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Maru; font-weight: 900; src: url(fonts/maru-900.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Klee; font-weight: 600; src: url(fonts/klee-600.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Dodum; src: url(fonts/dodum.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --page: #eef3ee;
+  --slip: #fbfcf7;
+  --ink: #1e2a35;
+  --soft: #55636b;
+  --line: #b9c7c2;
+  --sea: #cfe2e3;
+  --reach: #f4b62c;
+  --red: #c42f26;
+  --green: #1c6b4e;
+  --mustard: #8a5a00;
+  --blue: #2b4c8c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 500 17px/1.6 Maru, Dodum, "Hiragino Maru Gothic ProN", sans-serif; }
+header, main, footer { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+header { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; gap: 16px; }
+.name { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 24px; color: inherit; text-decoration: none; }
+nav { display: flex; gap: 22px; font-size: 16px; }
+a { color: var(--blue); text-underline-offset: 3px; }
+h1, h2, h3 { font-weight: 900; line-height: 1.15; }
+h1 { font-size: clamp(36px, 5.4vw, 62px); margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: 32px; margin: 0 0 8px; }
+h3 { font-size: 21px; margin: 34px 0 8px; }
+p { margin: 0 0 14px; max-width: 64ch; }
+.intro { display: grid; grid-template-columns: auto 1fr; gap: 14px 44px; align-items: end; padding: 26px 0 24px; }
+.intro p { margin: 0; max-width: 54ch; }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 26px; align-items: start; }
+.map-wrap { position: relative; border: 2px solid var(--ink); background: var(--sea); overflow: hidden; }
+#map { display: block; width: 100%; height: auto; }
+.others { fill: #dfe7e0; stroke: #a5b5b1; stroke-width: 1; }
+.land { fill: var(--slip); }
+.coast { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
+.wave { fill: none; stroke: #a9c6c9; stroke-width: 1.6; stroke-linecap: round; }
+.sea-name { font: 600 19px Klee, cursive; fill: #5b8388; }
+.city { cursor: pointer; }
+.city circle.hit { fill: transparent; }
+.city circle.dot { fill: var(--ink); stroke: var(--slip); stroke-width: 1.5; }
+.city text { font: 500 15px Maru, Dodum, sans-serif; fill: var(--ink); paint-order: stroke; stroke: rgb(251 252 247 / 0.92); stroke-width: 4; stroke-linejoin: round; }
+.city text.local { font-size: 12.5px; fill: var(--soft); }
+.city.end circle.dot { r: 7; }
+.city.end text:not(.local) { font-weight: 900; font-size: 18px; }
+.city:focus { outline: none; }
+.city:focus-visible circle.hit { stroke: var(--blue); stroke-width: 2.5; }
+.blur-ring { fill: rgb(196 47 38 / 0.1); stroke: var(--red); stroke-width: 1.8; stroke-dasharray: 5 5; }
+.blur-ring.ok { fill: rgb(28 107 78 / 0.12); stroke: var(--green); }
+.trip { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 2 7; stroke-linecap: round; }
+
+#panda { position: absolute; right: 1.5%; bottom: -1%; width: 33%; pointer-events: none; }
+#panda svg { display: block; width: 100%; }
+#stamp { position: absolute; right: 5%; bottom: 31%; pointer-events: none; font-weight: 900; font-size: clamp(17px, 3vw, 31px); }
+#stamp span { display: block; padding: 0.14em 0.5em 0.2em; border: 0.13em solid; border-radius: 0.24em; transform: rotate(-8deg); text-align: center; line-height: 1.15; mix-blend-mode: multiply; }
+#stamp small { display: block; font-size: 0.42em; font-weight: 500; }
+#stamp.hit span { animation: land 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes land { from { transform: rotate(-3deg) scale(1.7); opacity: 0; } }
+.possible { color: var(--green); } .impossible { color: var(--red); } .doubtful { color: var(--mustard); } .unknown, .first { color: var(--blue); }
+
+.slip { background: var(--slip); border: 2px solid var(--ink); padding: 18px 20px 20px; }
+.slip label { display: block; font-size: 15px; color: var(--soft); margin-bottom: 14px; }
+.slip label > span { display: flex; justify-content: space-between; align-items: baseline; }
+output { font-weight: 900; font-size: 20px; color: var(--ink); }
+select, textarea { width: 100%; font: 500 17px Maru, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 0; padding: 9px 10px; margin-top: 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--ink); height: 24px; }
+.wait { margin-bottom: 14px; } .wait:has(+ #ruler:not([hidden])) { margin-bottom: 0; }
+#ruler { width: 100%; height: 66px; display: block; margin-bottom: 12px; }
+.modes { display: grid; grid-template-columns: 1fr 1.5fr; margin: -18px -20px 16px; border-bottom: 2px solid var(--ink); }
+.modes button { border: 0; border-radius: 0; background: #dde6df; color: var(--soft); padding: 12px 6px; font-size: 16px; }
+.modes button + button { border-left: 2px solid var(--ink); }
+.modes button[aria-pressed="true"] { background: var(--slip); color: var(--ink); font-weight: 900; }
+button { font: 500 17px Maru, sans-serif; cursor: pointer; border: 2px solid var(--ink); background: #fff; color: var(--ink); padding: 9px 16px; }
+button[type="submit"] { background: var(--ink); color: #fff; }
+button:hover { background: #e6ede6; } button[type="submit"]:hover { background: #35475a; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.actions { display: flex; gap: 10px; }
+#brief { font-size: 16px; }
+[hidden] { display: none !important; }
+#answer { margin-top: 16px; font-size: 16px; line-height: 1.5; min-height: 6em; }
+#answer strong { font-weight: 900; font-size: 20px; }
+#answer p { margin: 2px 0 8px; }
+.simple { border-top: 1.5px dashed var(--line); padding-top: 8px; color: var(--soft); }
+#attempts { margin: 8px 0 0; padding: 10px 0 0 22px; border-top: 1.5px dashed var(--line); font-size: 15px; line-height: 1.45; }
+#attempts li { margin-bottom: 8px; }
+#attempts b { font-weight: 900; }
+
+main > section + section { margin-top: 76px; }
+.book { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 30px; }
+textarea { min-height: 420px; font: 14px/1.65 ui-monospace, Consolas, monospace; resize: vertical; white-space: pre; margin: 0; }
+#results { list-style: none; margin: 0; padding: 0; }
+#results button { display: grid; grid-template-columns: 112px 62px 1fr; gap: 12px; width: 100%; text-align: left; border: 0; border-bottom: 1.5px solid var(--line); background: none; padding: 11px 6px; font-size: 16px; line-height: 1.45; }
+#results button:hover { background: #e2eae2; }
+#results .word { font-weight: 900; }
+#results .who { font-weight: 900; }
+#results time { color: var(--soft); }
+#problems p { color: var(--red); margin: 0 0 6px; }
+.how { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: start; }
+figure { margin: 0; } figure img { width: 100%; display: block; }
+figcaption { font-size: 15px; color: var(--soft); line-height: 1.5; margin-top: 8px; }
+.stamps { display: grid; grid-template-columns: 130px 1fr; gap: 10px 20px; margin: 14px 0; }
+.stamps dt { font-weight: 900; font-size: 19px; } .stamps dd { margin: 0; max-width: 66ch; }
+footer { padding-top: 60px; padding-bottom: 36px; font-size: 15px; color: var(--soft); }
+
+@media (max-width: 960px) {
+  .intro, .desk, .book, .how { grid-template-columns: minmax(0, 1fr); }
+  textarea { min-height: 240px; }
+}
+@media (max-width: 560px) {
+  header, main, footer { padding-left: 14px; padding-right: 14px; }
+  nav { gap: 14px; font-size: 15px; } nav a:first-child { display: none; }
+  .name { font-size: 21px; } .name img { width: 46px; height: 46px; }
+  .city text.local { display: none; } .city text { font-size: 22px; } .city.end text:not(.local) { font-size: 27px; }
+  .city.minor text { display: none; } .city.minor.end text:not(.local) { display: block; }
+  .sea-name { font-size: 26px; }
+  .stamps { grid-template-columns: 1fr; gap: 2px; } .stamps dd { margin-bottom: 12px; }
+  #results button { grid-template-columns: 100px 1fr; } #results .text { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } html { scroll-behavior: auto; } }

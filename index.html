@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetlag: could they get there?</title>
+<meta name="description" content="Two logins, two cities, one account. See whether one person could have made the trip.">
+<meta property="og:title" content="Jetlag: could they get there?">
+<meta property="og:image" content="https://apparlim.github.io/jetlag/images/screenshot.png">
+<link rel="icon" href="images/panda.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="name" href="#top"><img src="images/panda.svg" alt="" width="58" height="58">Jetlag</a>
+  <nav><a href="#logbook">Check a list</a><a href="#how">How it decides</a><a href="https://github.com/Apparlim/jetlag">Code</a></nav>
+</header>
+
+<main id="top">
+  <div class="intro">
+    <h1>Could they get there?</h1>
+    <p>An account logs in from Seoul. Half an hour later it logs in from Tokyo. The panda at passport control works out whether one person could have done both, or whether somebody has the password.</p>
+  </div>
+
+  <section class="desk" aria-label="Try two logins">
+    <div class="map-wrap">
+      <svg id="map" role="group" aria-label="Map of Korea and Japan"></svg>
+      <div id="stamp" aria-hidden="true"></div>
+      <div id="panda" aria-hidden="true"></div>
+    </div>
+
+    <form class="slip" id="slip" autocomplete="off">
+      <div class="modes" role="group" aria-label="What to do">
+        <button type="button" data-mode="check" aria-pressed="true">Two logins</button>
+        <button type="button" data-mode="sneak" aria-pressed="false">Sneak past the panda</button>
+      </div>
+
+      <p id="brief"></p>
+
+      <div class="pair">
+        <label>First login <select id="from"></select></label>
+        <label><span id="to-label">Next login</span> <select id="to"></select></label>
+      </div>
+      <label class="wait"><span>Time between them <output id="wait-text" for="wait"></output></span>
+        <input id="wait" type="range" min="0" max="240" step="1" value="30">
+      </label>
+      <canvas id="ruler" height="66" aria-hidden="true"></canvas>
+      <label>Connection of the next login
+        <select id="network"><option value="home">Home or office</option><option value="mobile">Mobile</option><option value="vpn">VPN</option></select>
+      </label>
+
+      <div class="actions">
+        <button type="button" id="play">Let time run</button>
+        <button type="submit" id="try" hidden>Log in as Mina</button>
+      </div>
+
+      <div id="answer" aria-live="polite"></div>
+      <ol id="attempts" hidden></ol>
+    </form>
+  </section>
+
+  <section id="logbook">
+    <h2>Check a list of logins</h2>
+    <p>One login per line: user, time, city, connection. The people below are invented. You can paste your own, and nothing leaves this page.</p>
+    <div class="book">
+      <textarea id="csv" spellcheck="false" aria-label="Logins as CSV"></textarea>
+      <div>
+        <div id="problems" role="status"></div>
+        <ul id="results"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it decides</h2>
+    <div class="how">
+      <div>
+        <p>Most examples divide distance by time and complain above 1,000 km/h. That treats a person like a missile. Nobody reaches 1,000 km/h by leaving the house.</p>
+        <p>The panda looks for the fastest trip instead: get to an airport, fly, get to the city. On land it allows 250 km/h in a straight line, and each flight costs 20 minutes on top of the time in the air. It also pretends there is a plane waiting between any two airports, even where no airline flies. Real trips are slower. If a login beats even this, no traveller did it.</p>
+        <p>The yellow on the map is that calculation. It spreads over the land, then appears around airports as planes could be landing.</p>
+      </div>
+      <figure><img src="images/compare.svg" alt="" id="compare"><figcaption id="compare-text"></figcaption></figure>
+    </div>
+    <h3>Four stamps</h3>
+    <dl class="stamps">
+      <dt class="possible">Possible</dt><dd>A person could have made the trip. That doesn't prove it was the right person.</dd>
+      <dt class="impossible">Impossible</dt><dd>Too fast, and in the other country. Someone should look at this one.</dd>
+      <dt class="doubtful">Doubtful</dt><dd>Too fast, but inside one country. MaxMind says it places 77% of South Korean and 53% of Japanese addresses <a href="https://www.maxmind.com/en/geoip-accuracy-comparison">within 50 km</a>, so the map may be wrong and the person fine.</dd>
+      <dt class="unknown">Unknown</dt><dd>A VPN shows where the VPN is. The panda won't guess.</dd>
+    </dl>
+    <h3>What it can't see</h3>
+    <p>A thief in the same city. A thief who waits for the next plane. Anyone using a connection near the victim. That's why real security teams also look at the device, the network and what the account does next. This check is one question out of many.</p>
+  </section>
+</main>
+<footer>Coastlines and cities from Natural Earth, airports from OurAirports. Both are public domain. Made by <a href="https://github.com/Apparlim">Appar Lim</a>.</footer>
+</body>
+</html>
