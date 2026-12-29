@@ -41,7 +41,7 @@ There are four answers:
 - `doubtful`: too fast, but inside one country. MaxMind, a large IP location company, places [77% of South Korean and 53% of Japanese addresses](https://www.maxmind.com/en/geoip-accuracy-comparison) within 50 km. With odds like that I won't call anyone a thief for "moving" from Tokyo to Osaka.
 - `unknown`: a VPN. It shows where the VPN is, so distance means nothing.
 
-The detail I got wrong in my head at first is what happens after an alert. If the thief's login in Tokyo becomes the new "last seen" place, then the real owner, still in Seoul, is the next one to look impossible. So Jetlag always compares with the last login it trusts.
+The easy mistake comes after an alert. If the thief's login in Tokyo becomes the new "last seen" place, then the real owner, still in Seoul, is the next one to look impossible. So Jetlag always compares with the last login it trusts.
 
 ## Use it on your own logins
 
