@@ -37,7 +37,7 @@ All of it is kinder than real life. It even pretends a plane is waiting between 
 There are four answers:
 
 - `possible`: a person could have made the trip.
-- `impossible`: too fast, and in the other country.
+- `impossible`: too fast, and in another country.
 - `doubtful`: too fast, but inside one country. MaxMind, a large IP location company, places [77% of South Korean and 53% of Japanese addresses](https://www.maxmind.com/en/geoip-accuracy-comparison) within 50 km. With odds like that I won't call anyone a thief for "moving" from Tokyo to Osaka.
 - `unknown`: a VPN. It shows where the VPN is, so distance means nothing.
 
@@ -45,7 +45,17 @@ The easy mistake comes after an alert. If the thief's login in Tokyo becomes the
 
 ## Use it on your own logins
 
-You need Node 20 or newer. There is nothing to install.
+![A case: Seoul to Tokyo in 30 minutes, with a map, both logins side by side, what else the list says and what to do](images/case.png)
+
+On [the site](https://apparlim.github.io/jetlag/#logbook), open a sign-in log or type in what your Google or Microsoft account page shows. It works for any city with 15,000 people or more. Every login that needs a look gets a case with:
+
+- both logins side by side, on a map
+- what else the list says, such as a new browser, or one address behind alerts for two people
+- what to do next, and a note to copy into a ticket
+
+It reads JSON from Microsoft Entra ID, and CSV with a header. Columns are found by name, so their order doesn't matter. Nothing is uploaded, the check runs in your browser.
+
+The same thing works in a terminal. You need Node 20 or newer, and there is nothing to install.
 
 ```bash
 git clone https://github.com/Apparlim/jetlag
@@ -54,23 +64,26 @@ node cli.js data/sample.csv
 ```
 
 ```
-impossible  09:25  mina     Seoul to Tokyo in 30 min. At best it takes 1 h 31 min, by plane from GMP to HND.
-possible    09:40  mina     Seoul again.
-impossible  10:25  jiwoo    Busan to Fukuoka in 25 min. At best it takes 34 min, by plane from PUS to FUK.
-doubtful    11:04  sora     Tokyo to Osaka in 4 min. At best it takes 45 min, by plane from HND to ITM. Same country, so the IP location may simply be wrong.
+impossible  2026-03-02 03:30  sita     Denton, TX to Kathmandu in 2 h 20 min. At best it takes 13 h 37 min, by plane from DFW to KTM.
+impossible  2026-03-02 09:25  mina     Seoul to Tokyo in 30 min. At best it takes 1 h 31 min, by plane from GMP to HND.
+impossible  2026-03-02 10:25  jiwoo    Busan to Fukuoka in 25 min. At best it takes 34 min, by plane from PUS to FUK.
+doubtful    2026-03-02 11:04  sora     Tokyo to Osaka in 4 min. At best it takes 45 min, by plane from HND to ITM. Same country, so the IP location may simply be wrong.
+unknown     2026-03-02 12:10  daniel   London to Amsterdam, but the connection hides the real location. Distance can't tell us anything.
+14 logins, 5 to look at.
 ```
 
-The file is plain CSV. Network and radius are optional, and only successful logins belong in it.
+`--all` shows the possible ones too, and `--json` is for other programs. The exit code is 1 if something was impossible. 50,000 logins from 900 people take about a second.
 
-```
-user,time,city,network,radius_km
-mina,2026-03-02 08:55,Seoul,home
-mina,2026-03-02 09:25,Tokyo,mobile,100
-```
-
-Networks are `home`, `office`, `mobile`, `vpn`, `hosting` and `tor`. A time without an offset is read as UTC+9, which both countries use. The exit code is 1 if something was impossible.
-
-You can also paste a list on the website. It's checked in your browser and isn't sent anywhere.
+| Column | Other names it knows | |
+|---|---|---|
+| user | username, email, account | needed |
+| time | date, timestamp, date (utc) | needed, like `2026-03-02 09:00`. UTC unless it says otherwise |
+| city | location, as in `Seoul, Seoul-teukbyeolsi, KR` | needed, unless there is a latitude and longitude |
+| country, state | | tells the Portlands apart |
+| status | result, success | failed logins are left out |
+| network | connection | `home`, `office`, `mobile`, `vpn`, `hosting` or `tor` |
+| radius_km | accuracy_radius | how far off the location may be, 50 if missing |
+| ip address, browser, operating system | ip, device, os | used for the clues |
 
 To change how strict it is, edit `limits` at the top of [`src/detector.js`](src/detector.js). To run the site yourself, use `npm start` and open http://localhost:8000.
 
@@ -78,14 +91,15 @@ To change how strict it is, edit `limits` at the top of [`src/detector.js`](src/
 
 I don't know, and I'd rather say so. The best public login data I found is the [RBA dataset](https://github.com/das-group/rba-dataset), with 33 million logins and marked account takeovers. Its authors assigned the countries at random to protect people's privacy, so distances in it mean nothing. Any accuracy I got from it would be made up.
 
-So the chart above is about geography and nothing else, and the people in `data/sample.csv` are invented.
+So the chart above is about geography and nothing else, and the people in `data/sample.csv` are invented. The Entra ID reader is built and tested against [Microsoft's documentation](https://learn.microsoft.com/graph/api/resources/signin), not against a real company's export. If yours doesn't load, open an issue with the header line.
 
 ## What it misses
 
 - A thief in the same city, or one using a connection there. To this check they are the owner.
 - A thief who waits. After an hour and a half, Tokyo is possible.
 - Wi-Fi on a plane, which can show up as somewhere else entirely.
-- Everything outside the 18 cities. It takes city names, not IP addresses, so you need your own lookup first.
+- Places. It needs a city or coordinates. If your log only has IP addresses, look them up first.
+- VPNs that nobody told it about. Most logs don't say, and then a VPN in another country looks exactly like a thief. That's why every case starts with asking the person.
 
 The "Sneak past the panda" tab on the site lets you try the first two. A real team would put this next to other questions: is the device new, is the network known, what did the account do next?
 
@@ -95,13 +109,14 @@ The "Sneak past the panda" tab on the site lets you try the first two. A real te
 
 ```
 src/detector.js        the check itself, start here
-src/logins.js          reads the CSV
+src/logins.js          reads CSV and JSON
+src/world.js           finds cities by name or coordinates
+src/clues.js           what else the list says about an alert
 src/words.js           turns answers into sentences
-src/map.js, app.js     the website
-src/panda.js           the officer
-tools/build_places.py  makes the map from public data
-tools/compare.js       makes the chart
+src/map.js, app.js     the panda's map
+src/logbook.js         the list and the cases
+tools/                 make the maps, the city list and the chart
 test/                  npm test
 ```
 
-Airports are from [OurAirports](https://github.com/davidmegginson/ourairports-data), cities and coastlines from [Natural Earth](https://www.naturalearthdata.com/). Both are public domain. The fonts are Zen Maru Gothic, Klee One and Gowun Dodum, under the Open Font License.
+Cities are from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Airports are from [OurAirports](https://github.com/davidmegginson/ourairports-data) and coastlines from [Natural Earth](https://www.naturalearthdata.com/), both public domain. The fonts are Zen Maru Gothic, Klee One and Gowun Dodum, under the Open Font License.

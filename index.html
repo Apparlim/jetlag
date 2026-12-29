@@ -14,13 +14,16 @@
 <body>
 <header>
   <a class="name" href="#top"><img src="images/panda.svg" alt="" width="58" height="58">Jetlag</a>
-  <nav><a href="#logbook">Check a list</a><a href="#how">How it decides</a><a href="https://github.com/Apparlim/jetlag">Code</a></nav>
+  <nav><a href="#logbook">Check logins</a><a href="#how">How it decides</a><a href="https://github.com/Apparlim/jetlag">Code</a></nav>
 </header>
 
 <main id="top">
   <div class="intro">
     <h1>Could they get there?</h1>
-    <p>An account logs in from Seoul. Half an hour later it logs in from Tokyo. The panda at passport control works out whether one person could have done both, or whether somebody has the password.</p>
+    <div>
+      <p>An account logs in from Seoul. Half an hour later it logs in from Tokyo. The panda at passport control works out whether one person could have done both, or whether somebody has the password.</p>
+      <p class="go"><a href="#logbook">Check your own logins</a> from any city in the world, or try it on the map first.</p>
+    </div>
   </div>
 
   <section class="desk" aria-label="Try two logins">
@@ -61,15 +64,43 @@
   </section>
 
   <section id="logbook">
-    <h2>Check a list of logins</h2>
-    <p>One login per line: user, time, city, connection. The people below are invented. You can paste your own, and nothing leaves this page.</p>
+    <h2>Check your own logins</h2>
+    <p>Drop in a sign-in log, or type a few logins from your account's activity page. The panda sorts out which ones need a look, what else is odd about them and what to do. The people below are invented, and nothing you add leaves this page.</p>
     <div class="book">
-      <textarea id="csv" spellcheck="false" aria-label="Logins as CSV"></textarea>
+      <div class="source">
+        <div class="row">
+          <button type="button" id="open">Open a file</button>
+          <input type="file" id="file" accept=".csv,.json,.txt,.tsv" hidden>
+          <button type="button" id="clear">Clear</button>
+          <button type="button" id="sample">Sample</button>
+        </div>
+        <textarea id="csv" spellcheck="false" aria-label="Logins as CSV or JSON"></textarea>
+        <form id="add" autocomplete="off">
+          <b>Add one login</b>
+          <label>Account <input name="user" value="me" required></label>
+          <label>Date and time <input name="time" type="datetime-local" required></label>
+          <label>City <input name="city" list="city-names" required placeholder="Kathmandu"></label>
+          <datalist id="city-names"></datalist>
+          <label>Connection <select name="network"><option value="home">Home</option><option value="mobile">Mobile</option><option value="office">Office</option><option value="vpn">VPN</option></select></label>
+          <button type="submit">Add</button>
+          <p id="add-problem" role="status"></p>
+        </form>
+      </div>
       <div>
-        <div id="problems" role="status"></div>
-        <ul id="results"></ul>
+        <div class="row between"><p id="summary" role="status">Loading the cities</p><button type="button" id="save" hidden>Save alerts</button></div>
+        <div id="problems"></div>
+        <div id="results"></div>
+        <details id="fine" hidden><summary></summary><div></div></details>
       </div>
     </div>
+    <h3>Where to find your logins</h3>
+    <dl class="where">
+      <dt>Google</dt><dd><a href="https://google.com/devices">google.com/devices</a> lists where you are signed in and when it was last used.</dd>
+      <dt>Microsoft, personal</dt><dd><a href="https://account.live.com/Activity">account.live.com/Activity</a> shows the last 30 days with time, place and address.</dd>
+      <dt>Microsoft, work or school</dt><dd><a href="https://myaccount.microsoft.com/">myaccount.microsoft.com</a>, then Recent activity.</dd>
+      <dt>You run the company's Entra ID</dt><dd>Sign-in logs, then Download. <a href="https://learn.microsoft.com/entra/identity/monitoring-health/howto-download-logs">JSON and CSV</a> are both read. Take JSON if you can. It has coordinates, and Microsoft documents its format.</dd>
+      <dt>Anything else</dt><dd>A CSV with a header that has a user, a time and a city. Country, state, latitude, longitude, network, status, IP address, browser and operating system are used if they are there. Times without a zone are read as UTC.</dd>
+    </dl>
   </section>
 
   <section id="how">
@@ -85,7 +116,7 @@
     <h3>Four stamps</h3>
     <dl class="stamps">
       <dt class="possible">Possible</dt><dd>A person could have made the trip. That doesn't prove it was the right person.</dd>
-      <dt class="impossible">Impossible</dt><dd>Too fast, and in the other country. Someone should look at this one.</dd>
+      <dt class="impossible">Impossible</dt><dd>Too fast, and in another country. Someone should look at this one.</dd>
       <dt class="doubtful">Doubtful</dt><dd>Too fast, but inside one country. MaxMind says it places 77% of South Korean and 53% of Japanese addresses <a href="https://www.maxmind.com/en/geoip-accuracy-comparison">within 50 km</a>, so the map may be wrong and the person fine.</dd>
       <dt class="unknown">Unknown</dt><dd>A VPN shows where the VPN is. The panda won't guess.</dd>
     </dl>
@@ -93,6 +124,6 @@
     <p>A thief in the same city. A thief who waits for the next plane. Anyone using a connection near the victim. That's why real security teams also look at the device, the network and what the account does next. This check is one question out of many.</p>
   </section>
 </main>
-<footer>Coastlines and cities from Natural Earth, airports from OurAirports. Both are public domain. Made by <a href="https://github.com/Apparlim">Apparlim</a>.</footer>
+<footer>Cities from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0), coastlines from Natural Earth, airports from OurAirports. Made by <a href="https://github.com/Apparlim">Apparlim</a>.</footer>
 </body>
 </html>
