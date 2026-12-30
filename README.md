@@ -120,3 +120,5 @@ test/                  npm test
 ```
 
 Cities are from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Airports are from [OurAirports](https://github.com/davidmegginson/ourairports-data) and coastlines from [Natural Earth](https://www.naturalearthdata.com/), both public domain. The fonts are Zen Maru Gothic, Klee One and Gowun Dodum, under the Open Font License.
+
+My code is [MIT](LICENSE).
